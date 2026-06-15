@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{code}} - {{name_de}}</title>
+    {% include 'common.html' %}
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+
+        }
+
+        .error-container {
+            padding-top: 10px;
+            padding-bottom: 10px;
+            padding-left: 10px;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            width: 80vw;
+            border: 4px solid rgb(1, 139, 211);
+            border-radius: 10px;
+
+            text-align: center;
+            padding: 20px;
+        }
+
+        .error-code {
+            font-size: 72px;
+            margin: 0;
+        }
+
+        .error-message {
+            font-size: 24px;
+            margin: 20px 0;
+        }
+
+        .home-button {
+            margin-top: 20px;
+        }
+
+        #background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -100;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <img src="{{GLOBAL_STATIC_FILES_PREFIX}}/bg.svg" alt="" id="background-image">
+    <div class="error-container">
+        <h1 class="error-code">{{code}}</h1>
+        <p class="error-message">{{name_en}}</p>
+        <p class="error-message">{{name_de}}</p>
+        <p>{{text}}</p>
+        <a href="{{ home_url }}" class="home-button">
+            Zur Startseite
+        </a>
+    </div>
+</body>
+
+</html>

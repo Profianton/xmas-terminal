@@ -1,0 +1,14 @@
+{
+    "emeraldwalk.runonsave": {
+        "commands": [
+            {
+                "match": ".*",
+                "cmd": "curl -X 'POST' \\\n'http://localhost:8000/live_reloading/reload?file=${relativeFile}' \\\n  -H 'accept: application/json'"
+            },
+            {
+                "match": "env\\.py",
+                "cmd": "./env_gen_schema.sh"
+            }
+        ]
+    }
+}

@@ -1,0 +1,6 @@
+{% if SENTRY_FRONTEND_URL!=None %}
+<!-- sentry -->
+<script src="{{ SENTRY_FRONTEND_URL }}" crossorigin="anonymous"></script>
+{%endif%}
+<!-- live reloading -->
+<script src="{{LIVE_RELOADING_JS}}"></script>

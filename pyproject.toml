@@ -4,4 +4,15 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+	"fastapi[all]==0.128.4",
+	"pydantic>=2.7.0,<3.0.0",
+	"pydantic_core",
+	"starlette",
+	"uvicorn",
+	"jinja2",
+	"furl",
+	"sentry-sdk[fastapi]",
+]
+[project.optional-dependencies]
+dev = ["mypy", "deptry"]
