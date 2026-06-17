@@ -1,3 +1,6 @@
+#!/usr/bin/env nix-shell
+#! nix-shell -i bash -p bash gum
+
 # -------------------------
 # Config
 # -------------------------
@@ -18,14 +21,16 @@ if [ -z "$branches" ]; then
 fi
 
 # -------------------------
-# 2. Select template via fzf (arrow-key UI)
+# 2. Select template
 # -------------------------
-template=$(echo "$branches" | $(nix-shell -p fzf --run 'which fzf') --height 40% --border --prompt="Select template branch: ")
+
+template=$(gum choose --header="Select template branch:"<<< "$branches")
 
 if [ -z "$template" ]; then
   echo "No template selected. Aborting."
-  return 1
+  exit 1
 fi
+echo "Using template: $template"
 
 # -------------------------
 # 4. Get default branch name from git config
@@ -53,12 +58,15 @@ git branch -d "$template"
 # -------------------------
 # 7. GitHub push option
 # -------------------------
-read -p "Create GitHub repo and push? (y/n): " push_choice
 
-if [[ "$push_choice" == "y" ]]; then
+if nix-shell -p gum --run 'gum confirm "Create GitHub repo and push?"'; then
+  visibility=$(nix-shell -p gum --run 'gum choose public private')
+
   gh repo create \
     --remote=origin \
-    --push
+    --source=. \
+    --push \
+    --$(echo "$visibility")
 
   echo "GitHub repo created and pushed."
 else
