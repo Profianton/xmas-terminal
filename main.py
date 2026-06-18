@@ -28,9 +28,9 @@ add_http_status_codes(app)
 app.include_router(live_reloading.router, prefix="/live_reloading")
 
 
-path = pathlib.Path(__file__).parent / "static"
-path.mkdir(parents=True, exist_ok=True)
-app.mount("/static", dont_log(StaticFiles(directory=path)))
+staticfilesdir = pathlib.Path(__file__).parent / "static"
+staticfilesdir.mkdir(parents=True, exist_ok=True)
+app.mount("/static", dont_log(StaticFiles(directory=staticfilesdir)))
 
 
 def consts():
@@ -48,6 +48,9 @@ def home(request: Request):
     return templates.TemplateResponse(request, "index.html", {**consts()})
 
 
-@app.get("/favicon.ico")
-def favicon():
-    return FileResponse("static/favicon.ico")
+favicon_path = staticfilesdir / "favicon.ico"
+if favicon_path.exists():
+
+    @app.get("/favicon.ico")
+    def favicon():
+        return FileResponse(favicon_path)
