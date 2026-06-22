@@ -1,3 +1,3 @@
-#!/bin/bash
-source .venv/bin/activate
-python env.py
+#!/usr/bin/env bash
+
+uv run python env.py
