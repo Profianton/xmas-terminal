@@ -14,5 +14,5 @@ dependencies = [
 	"furl",
 	"sentry-sdk[fastapi]",
 ]
-[project.optional-dependencies]
-dev = ["mypy", "deptry"]
+[dependency-groups]
+dev = ["mypy", "deptry", "types-PySocks", "types-gevent"]
