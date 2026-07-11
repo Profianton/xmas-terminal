@@ -6,7 +6,7 @@ source:https://gist.github.com/jacksmith15/b220686eae16d52a10ef59b5de09c213
 """
 
 from typing import Any, Callable, Concatenate, Generator, ParamSpec, cast
-from fastapi.routing import APIRoute, APIWebSocketRoute
+from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
 from fastapi import FastAPI
 from fastapi.dependencies.utils import request_params_to_args
 from fastapi.staticfiles import StaticFiles
@@ -25,16 +25,30 @@ def get_routes(
     None,
     None,
 ]:
-    for route in app.routes:
+    for route_context in iter_route_contexts(app.routes):
+        route = route_context.original_route
+        route_prefix = prefix
+        effective_path = route_context.path
+        if effective_path in (None, ""):
+            starlette_route = getattr(route_context._route_context, "starlette_route", None)
+            effective_path = getattr(starlette_route, "path", effective_path)
+        original_path = getattr(route, "path", None)
+        if (
+            isinstance(effective_path, str)
+            and isinstance(original_path, str)
+            and effective_path.endswith(original_path)
+        ):
+            route_prefix += effective_path[: -len(original_path)]
+
         if isinstance(route, APIWebSocketRoute):
-            yield (prefix, route)
+            yield (route_prefix, route)
         elif isinstance(route, Route):
-            yield (prefix, route)
+            yield (route_prefix, route)
         elif isinstance(route, Mount):
             if isinstance(route.app, FastAPI):
-                yield from get_routes(route.app, prefix + route.path)
+                yield from get_routes(route.app, route_prefix + route.path)
             elif isinstance(route.app, StaticFiles):
-                yield (prefix + route.path, route.app)
+                yield (route_prefix + route.path, route.app)
             else:
                 pass  # unhandled and unneeded
         else:
