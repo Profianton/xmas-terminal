@@ -5,7 +5,7 @@ from functools import lru_cache
 from pydantic import computed_field
 
 from . import fastapi_reverse
-from .deps import depends_from_annotated
+from .deps import DependencyWrapper, depends_from_annotated
 from .jinja2 import Jinja2Templates
 
 
@@ -30,4 +30,7 @@ __all__ = [
     "depends_from_annotated",
     "sha256",
     "url_for",
+    "depends_from_annotated",
+    "Jinja2Templates",
+    "DependencyWrapper",
 ]

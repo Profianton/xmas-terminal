@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 import live_reloading
 from add_http_status_codes import add_http_status_codes
 from env import env
-from utils import Jinja2Templates, url_for
+from utils import DependencyWrapper, Jinja2Templates, url_for
 from utils.logging import dont_log
 
 if env.sentry.backend_config is not None:
@@ -29,7 +29,10 @@ app.include_router(live_reloading.router, prefix="/live_reloading")
 
 staticfilesdir = pathlib.Path(__file__).parent / "static"
 staticfilesdir.mkdir(parents=True, exist_ok=True)
-app.mount("/static", dont_log(StaticFiles(directory=staticfilesdir)))
+app.mount(
+    "/static",
+    DependencyWrapper(StaticFiles(directory=staticfilesdir), [dont_log]),
+)
 
 
 def consts():

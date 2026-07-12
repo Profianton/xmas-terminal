@@ -19,8 +19,7 @@ websocket_connections: list[WebSocket] = []
 templates = Jinja2Templates(directory="templates")
 
 
-@router.websocket("/ws")
-@dont_log
+@router.websocket("/ws", dependencies=[dont_log])
 async def ws(websocket: WebSocket, version: str):
     await websocket.accept()
     if version != version_uuid:
@@ -35,8 +34,7 @@ async def ws(websocket: WebSocket, version: str):
         websocket_connections.remove(websocket)
 
 
-@router.get("/live_reloading.js", tags=["live_reloading"])
-@dont_log
+@router.get("/live_reloading.js", tags=["live_reloading"], dependencies=[dont_log])
 def js(request: Request):
     return templates.TemplateResponse(
         request,
