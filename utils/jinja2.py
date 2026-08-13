@@ -1,8 +1,9 @@
 import pathlib
-from jinja2.environment import Environment
-from jinja2 import FunctionLoader
 import re
+
 from fastapi.templating import Jinja2Templates as FastapiJinja2Templates
+from jinja2 import FunctionLoader
+from jinja2.environment import Environment
 
 
 def template_loader(dir: pathlib.Path, prefix: str = ""):

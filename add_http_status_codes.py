@@ -1,6 +1,7 @@
 import pathlib
 
 from fastapi import FastAPI, Response
+
 from utils import Jinja2Templates
 
 templates = Jinja2Templates(pathlib.Path(__file__).parent / "templates")
@@ -211,8 +212,7 @@ messages = {
 
 def _add_http_status(app: FastAPI, code, en, de, text):
     def render_template(request, exc):
-        from main import consts
-        from main import home
+        from main import consts, home
         from utils import url_for
 
         return templates.TemplateResponse(

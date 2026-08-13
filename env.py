@@ -1,7 +1,8 @@
-import pathlib
 import json
-from pydantic import BaseModel
+import pathlib
 from typing import Any
+
+from pydantic import BaseModel
 
 
 class config(BaseModel):

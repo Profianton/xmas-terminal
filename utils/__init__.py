@@ -1,12 +1,12 @@
-from functools import lru_cache
 import hashlib
-from typing import Callable
+from collections.abc import Callable
+from functools import lru_cache
+
 from pydantic import computed_field
 
-
 from . import fastapi_reverse
-from .jinja2 import Jinja2Templates
 from .deps import depends_from_annotated
+from .jinja2 import Jinja2Templates
 
 
 def computed_field_with_implicit_property(func: Callable):
@@ -25,9 +25,9 @@ def url_for(endpoint: Callable, **kwargs):
 
 
 __all__ = [
+    "Jinja2Templates",
     "computed_field_with_implicit_property",
+    "depends_from_annotated",
     "sha256",
     "url_for",
-    "depends_from_annotated",
-    "Jinja2Templates",
 ]

@@ -1,15 +1,14 @@
 import pathlib
-from fastapi.staticfiles import StaticFiles
+
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-
-from utils.logging import dont_log
-from utils import url_for
 import live_reloading
-from utils import Jinja2Templates
 from add_http_status_codes import add_http_status_codes
 from env import env
+from utils import Jinja2Templates, url_for
+from utils.logging import dont_log
 
 if env.sentry.backend_config is not None:
     import sentry_sdk

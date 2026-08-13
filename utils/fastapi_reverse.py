@@ -5,32 +5,31 @@ source:https://gist.github.com/jacksmith15/b220686eae16d52a10ef59b5de09c213
 (modified by ProfiAnton)
 """
 
-from typing import Any, Callable, Concatenate, Generator, ParamSpec, cast
-from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
+from collections.abc import Callable, Generator
+from functools import cache
+from typing import Any, Concatenate, cast
+
 from fastapi import FastAPI
 from fastapi.dependencies.utils import request_params_to_args
+from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
 from fastapi.staticfiles import StaticFiles
-from starlette.routing import Mount, Route
 from furl import furl
-from pydantic import create_model, ValidationError
+from pydantic import ValidationError, create_model
 from pydantic_core import to_jsonable_python
-
-from functools import cache
+from starlette.routing import Mount, Route
 
 
 def get_routes(
     app: FastAPI, prefix=""
-) -> Generator[
-    tuple[str, Route | APIWebSocketRoute | StaticFiles],
-    None,
-    None,
-]:
+) -> Generator[tuple[str, Route | APIWebSocketRoute | StaticFiles]]:
     for route_context in iter_route_contexts(app.routes):
         route = route_context.original_route
         route_prefix = prefix
         effective_path = route_context.path
         if effective_path in (None, ""):
-            starlette_route = getattr(route_context._route_context, "starlette_route", None)
+            starlette_route = getattr(
+                route_context._route_context, "starlette_route", None
+            )
             effective_path = getattr(starlette_route, "path", effective_path)
         original_path = getattr(route, "path", None)
         if (
@@ -40,9 +39,7 @@ def get_routes(
         ):
             route_prefix += effective_path[: -len(original_path)]
 
-        if isinstance(route, APIWebSocketRoute):
-            yield (route_prefix, route)
-        elif isinstance(route, Route):
+        if isinstance(route, (APIWebSocketRoute, Route)):
             yield (route_prefix, route)
         elif isinstance(route, Mount):
             if isinstance(route.app, FastAPI):
@@ -166,10 +163,7 @@ def create_url_factory(app: FastAPI, endpoint: Callable | str):
     return URLFactory(route, prefix)
 
 
-P = ParamSpec("P")
-
-
-def url_for(
+def url_for[**P](
     app: FastAPI,
     endpoint: Callable[Concatenate[int, P], Any],
     *args: P.args,

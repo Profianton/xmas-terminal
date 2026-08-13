@@ -1,11 +1,12 @@
 import asyncio
-from typing import Awaitable, Callable
-
-from utils.logging import dont_log
-from utils import Jinja2Templates, url_for
-from fastapi import Request, WebSocket, APIRouter, WebSocketDisconnect
 import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
+
 from env import env
+from utils import Jinja2Templates, url_for
+from utils.logging import dont_log
 
 router = APIRouter()
 
@@ -38,9 +39,9 @@ async def ws(websocket: WebSocket, version: str):
 @dont_log
 def js(request: Request):
     return templates.TemplateResponse(
+        request,
         "live_reloading.js",
         {
-            "request": request,
             "url": url_for(ws, version=version_uuid),
             "reload": env.live_reload,
         },
