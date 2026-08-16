@@ -25,12 +25,10 @@ def url_for(endpoint: Callable, **kwargs):
 
 
 __all__ = [
+    "DependencyWrapper",
     "Jinja2Templates",
     "computed_field_with_implicit_property",
     "depends_from_annotated",
     "sha256",
     "url_for",
-    "depends_from_annotated",
-    "Jinja2Templates",
-    "DependencyWrapper",
 ]
