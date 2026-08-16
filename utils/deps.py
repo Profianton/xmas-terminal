@@ -1,15 +1,15 @@
 import inspect
+from collections.abc import Iterable
+from contextlib import AsyncExitStack
 from typing import Protocol
 
 from fastapi import Request
-from fastapi.params import Depends as DependsType
-from fastapi.dependencies.utils import analyze_param, get_dependant, solve_dependencies
 from fastapi.dependencies.models import Dependant
+from fastapi.dependencies.utils import analyze_param, get_dependant, solve_dependencies
 from fastapi.exceptions import RequestValidationError
+from fastapi.params import Depends as DependsType
 from fastapi.responses import JSONResponse
-from starlette.types import ASGIApp, Scope, Receive, Send
-from contextlib import AsyncExitStack
-from typing import Iterable
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 
 class AnnotatedType(Protocol):
@@ -73,26 +73,28 @@ class DependencyWrapper:
             return
 
         request = Request(scope, receive)
-        async with AsyncExitStack() as inner_astack:
-            async with AsyncExitStack() as function_astack:
-                request.scope["fastapi_inner_astack"] = inner_astack
-                request.scope["fastapi_function_astack"] = function_astack
+        async with (
+            AsyncExitStack() as inner_astack,
+            AsyncExitStack() as function_astack,
+        ):
+            request.scope["fastapi_inner_astack"] = inner_astack
+            request.scope["fastapi_function_astack"] = function_astack
 
-                solved = await solve_dependencies(
-                    request=request,
-                    dependant=self.dependant,
-                    body=None,
-                    async_exit_stack=function_astack,
-                    embed_body_fields=False,
+            solved = await solve_dependencies(
+                request=request,
+                dependant=self.dependant,
+                body=None,
+                async_exit_stack=function_astack,
+                embed_body_fields=False,
+            )
+
+            if solved.errors:
+                exc = RequestValidationError(solved.errors)
+                response = JSONResponse(
+                    {"detail": exc.errors()},
+                    status_code=422,
                 )
+                await response(scope, receive, send)
+                return
 
-                if solved.errors:
-                    exc = RequestValidationError(solved.errors)
-                    response = JSONResponse(
-                        {"detail": exc.errors()},
-                        status_code=422,
-                    )
-                    await response(scope, receive, send)
-                    return
-
-                await self.app(scope, receive, send)
+            await self.app(scope, receive, send)
