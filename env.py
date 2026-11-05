@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 from typing import Any
 
@@ -19,31 +20,36 @@ class config(BaseModel):
     fastapi_options: dict[str, Any] = {}
 
 
-env_file_path = pathlib.Path(__file__).parent / "env.json"
-schema_file_path = pathlib.Path(__file__).parent / "env.generated.schema.json"
+# Set ENV_FILE_PATH to keep writable configuration outside an immutable source tree.
+env_file_path = pathlib.Path(
+    os.environ.get("ENV_FILE_PATH", pathlib.Path(__file__).parent / "env.json")
+).expanduser()
+schema_file_path = env_file_path.with_name("env.generated.schema.json")
 
 
 def write_schema():
-    with open(pathlib.Path(__file__).parent / "env.generated.schema.json", "w") as f:
+    schema_file_path.parent.mkdir(parents=True, exist_ok=True)
+    with schema_file_path.open("w") as f:
         json.dump(config.model_json_schema(), f)
 
 
 def load_env():
+    env_file_path.parent.mkdir(parents=True, exist_ok=True)
     if not schema_file_path.exists():
         write_schema()
     if env_file_path.exists():
-        with open(env_file_path, "r") as f:
+        with env_file_path.open("r") as f:
             d = json.load(f)
     else:
         d = {}
 
     env = config.model_validate(d)
     should_be_dict = {
-        "$schema": str(schema_file_path.relative_to(env_file_path.parent)),
+        "$schema": schema_file_path.name,
         **env.model_dump(),
     }
     if should_be_dict != d:
-        with open(env_file_path, "w") as f:
+        with env_file_path.open("w") as f:
             json.dump(
                 should_be_dict,
                 f,
