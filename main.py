@@ -28,11 +28,10 @@ app.include_router(live_reloading.router, prefix="/live_reloading")
 
 
 staticfilesdir = pathlib.Path(__file__).parent / "static"
-staticfilesdir.mkdir(parents=True, exist_ok=True)
-app.mount(
-    "/static",
-    DependencyWrapper(StaticFiles(directory=staticfilesdir), [dont_log]),
-)
+if staticfilesdir.exists():
+    app.mount(
+        "/static", DependencyWrapper(StaticFiles(directory=staticfilesdir), [dont_log])
+    )
 
 
 def consts():
