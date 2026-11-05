@@ -6,10 +6,8 @@ from fastapi.requests import HTTPConnection
 
 @Depends
 def dont_log(request: HTTPConnection):
-    request.scope["client"] = (
-        f"|nolog| {request.scope['client'][0]}",
-        request.scope["client"][1],
-    )
+    client = request.scope.get("client") or ("unknown", -1)
+    request.scope["client"] = (f"|nolog| {client[0]}", client[1])
 
 
 def register_Filters():
