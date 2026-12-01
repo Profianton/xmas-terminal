@@ -58,7 +58,7 @@ def home(
             f"for dynamic terminal size in bash:\n"
             f"curl -N {url_bash_dynamic_wh};reset\n\n"
             f"for dynamic terminal size in PowerShell:\n"
-            f"curl.exe -N {url_powershell_dynamic_wh}; Clear-Host\n",
+            f"try{{curl.exe -N {url_powershell_dynamic_wh}}}finally{{Clear-Host}}\n",
             media_type="text/plain",
         )
     return StreamingResponse(
