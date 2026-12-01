@@ -9,7 +9,8 @@ def color(n) -> str:
     return f"{ESC}38;5;{n}m"
 
 
-RESET = f"{ESC}0m"
+RESET = f"{ESC}39m"
+BLACK_BACKGROUND = f"{ESC}48;2;0;0;0m"
 
 COLOR_TREE = color(2)
 COLOR_STAR = color(227)
@@ -125,13 +126,13 @@ async def main(
     lightidx = 0
     frames = 0
 
-    yield (f"{ESC}?1049h{ESC}?25l{CLEAR_SCREEN}").encode()
+    yield (f"{ESC}?1049h{ESC}?25l{BLACK_BACKGROUND}{CLEAR_SCREEN}").encode()
 
     try:
         while True:
             columns, rows = get_size()
 
-            out = CLEAR_SCREEN
+            out = BLACK_BACKGROUND + CLEAR_SCREEN
 
             # Draw Christmas tree
             tree = colorize_tree(lightidx)

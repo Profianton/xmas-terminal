@@ -42,8 +42,23 @@ def home(
     spf: Annotated[float, Ge(0.01)] = 0.05,
 ):
     if is_browser:
+        url = request.url.remove_query_params("force_browser")
+        url_no_wh = url.remove_query_params(["w", "h"])
+        separator = "&" if "?" in str(url_no_wh) else "?"
+        url_bash_dynamic_wh = f'"{url_no_wh}{separator}w=$(tput cols)&h=$(tput lines)"'
+        url_powershell_dynamic_wh = (
+            f'"{url_no_wh}{separator}'
+            "w=$($Host.UI.RawUI.WindowSize.Width)&"
+            'h=$($Host.UI.RawUI.WindowSize.Height)"'
+        )
+
         return Response(
-            f"please use this website from the terminal by running\ncurl -N {request.url}",
+            f"please use this website from the terminal by running:\n"
+            f'curl -N "{url}"\n\n'
+            f"for dynamic terminal size in bash:\n"
+            f"curl -N {url_bash_dynamic_wh}\n\n"
+            f"for dynamic terminal size in PowerShell:\n"
+            f"curl.exe -N {url_powershell_dynamic_wh}\n",
             media_type="text/plain",
         )
     return StreamingResponse(
