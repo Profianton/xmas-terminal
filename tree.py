@@ -58,17 +58,17 @@ TREE_HEIGHT = 18
 TREE_WIDTH = 21
 
 SIGN = [
-    "  ┌──────────────────┐",
-    f"  │{COLOR5} Merry Christmas!{color(130)} │",
-    f"  │{COLOR5}  From Dave Eddy {color(130)} │",
-    f"  │{COLOR3}  $ curl{COLOR5} ysap.sh {color(130)} │",
-    "  └───────┬─┬────────┘",
+    "  ┌────────────────────────┐",
+    f"  │{COLOR5} Merry Christmas!      {color(130)} │",
+    f"  │{COLOR5} From Anton!           {color(130)} │",
+    f"  │{COLOR5} Based on xmas.ysap.sh!{color(130)} │",
+    "  └────────────────────────┘",
     "          │ │",
     "          │ │",
     "         /└─┘\\",
 ]
 
-SIGN_HEIGHT = 8
+SIGN_HEIGHT = 7
 
 MOON = [
     "  _.._",
