@@ -56,9 +56,9 @@ def home(
             f"please use this website from the terminal by running:\n"
             f'curl -N "{url}"\n\n'
             f"for dynamic terminal size in bash:\n"
-            f"curl -N {url_bash_dynamic_wh}\n\n"
+            f"curl -N {url_bash_dynamic_wh};reset\n\n"
             f"for dynamic terminal size in PowerShell:\n"
-            f"curl.exe -N {url_powershell_dynamic_wh}\n",
+            f"curl.exe -N {url_powershell_dynamic_wh}; Clear-Host\n",
             media_type="text/plain",
         )
     return StreamingResponse(
