@@ -1,7 +1,6 @@
 import json
 import os
 import pathlib
-from typing import Any
 
 from pydantic import BaseModel
 
@@ -9,15 +8,10 @@ from pydantic import BaseModel
 class config(BaseModel):
     class SentryConfig(BaseModel):
         backend_config: dict | None = None
-        frontend_url: str | None = None
 
     sentry: SentryConfig = SentryConfig()
 
     is_prod: bool = False
-
-    live_reload: bool = False
-
-    fastapi_options: dict[str, Any] = {}
 
 
 # Set ENV_FILE_PATH to keep writable configuration outside an immutable source tree.

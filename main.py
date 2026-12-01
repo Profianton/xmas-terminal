@@ -1,14 +1,11 @@
-import pathlib
+from typing import Annotated
 
-from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from annotated_types import Ge, Gt
+from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi.responses import StreamingResponse
 
-import live_reloading
-from add_http_status_codes import add_http_status_codes
+import tree
 from env import env
-from utils import DependencyWrapper, Jinja2Templates, url_for
-from utils.logging import dont_log
 
 if env.sentry.backend_config is not None:
     import sentry_sdk
@@ -17,41 +14,43 @@ if env.sentry.backend_config is not None:
         **env.sentry.backend_config,
     )
 
-app = FastAPI(**env.fastapi_options)
-
-templates = Jinja2Templates(pathlib.Path(__file__).parent / "templates")
-
-add_http_status_codes(app)
+app = FastAPI()
 
 
-app.include_router(live_reloading.router, prefix="/live_reloading")
-
-
-staticfilesdir = pathlib.Path(__file__).parent / "static"
-if staticfilesdir.exists():
-    app.mount(
-        "/static", DependencyWrapper(StaticFiles(directory=staticfilesdir), [dont_log])
+def is_browser(
+    user_agent: Annotated[str | None, Header()] = None,
+    force_browser: bool | None = None,
+) -> bool:
+    if force_browser != None:
+        return force_browser
+    if not user_agent:
+        return False
+    if "curl" in user_agent.lower():
+        return False
+    return any(
+        x in user_agent.lower() for x in ["mozilla", "chrome", "safari", "firefox"]
     )
 
 
-def consts():
-    d = {
-        "GLOBAL_STATIC_FILES_PREFIX": "/static",
-        "is_prod": env.is_prod,
-        "SENTRY_FRONTEND_URL": env.sentry.frontend_url,
-        "LIVE_RELOADING_JS": url_for(live_reloading.js),
-    }
-    return d
-
-
 @app.get("/")
-def home(request: Request):
-    return templates.TemplateResponse(request, "index.html", {**consts()})
-
-
-favicon_path = staticfilesdir / "favicon.ico"
-if favicon_path.exists():
-
-    @app.get("/favicon.ico")
-    def favicon():
-        return FileResponse(favicon_path)
+def home(
+    is_browser: Annotated[bool, Depends(is_browser)],
+    request: Request,
+    w: Annotated[int, Gt(0)] = 20,
+    h: Annotated[int, Gt(0)] = 20,
+    snowflake_chars: Annotated[str, Query(min_length=1)] = "*.",
+    spf: Annotated[float, Ge(0.01)] = 0.05,
+):
+    if is_browser:
+        return Response(
+            f"please use this website from the terminal by running\ncurl -N {request.url}",
+            media_type="text/plain",
+        )
+    return StreamingResponse(
+        tree.main(lambda: (w, h), snowflake_chars, spf),
+        media_type="application/octet-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        },
+    )
