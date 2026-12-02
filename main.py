@@ -54,7 +54,7 @@ BROWSER_TERMINAL_HTML = """<!doctype html>
         if (done) break;
         terminal.write(decoder.decode(value, { stream: true }));
       }
-    }).catch(error => { if (error.name !== 'AbortError') terminal.write('\\r\nConnection error: ' + error.message); });
+    }).catch(error => { if (error.name !== 'AbortError') terminal.write('\\r\\nConnection error: ' + error.message); });
     window.addEventListener('beforeunload', () => controller.abort());
   </script>
 </body>
