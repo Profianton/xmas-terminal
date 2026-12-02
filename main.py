@@ -54,7 +54,7 @@ BROWSER_TERMINAL_HTML = """<!doctype html>
         if (done) break;
         terminal.write(decoder.decode(value, { stream: true }));
       }
-    }).catch(error => { if (error.name !== 'AbortError') terminal.write('\\r\\nConnection error: ' + error.message); });
+    }).catch(error => { if (error.name !== 'AbortError') terminal.write('\\r\nConnection error: ' + error.message); });
     window.addEventListener('beforeunload', () => controller.abort());
   </script>
 </body>
@@ -95,18 +95,18 @@ def home(
             'h=$($Host.UI.RawUI.WindowSize.Height)"'
         )
         commands = (
-            "please use this website from the terminal by running:\\n"
-            f'curl -N "{url}"\\n\\n'
-            "for dynamic terminal size in bash:\\n"
-            f"curl -N {url_bash_dynamic_wh};reset\\n\\n"
-            "for dynamic terminal size in PowerShell:\\n"
-            f"try{{curl.exe -N {url_powershell_dynamic_wh}}}finally{{Clear-Host}}\\n"
+            "please use this website from the terminal by running:\n"
+            f'curl -N "{url}"\n\n'
+            "for dynamic terminal size in bash:\n"
+            f"curl -N {url_bash_dynamic_wh};reset\n\n"
+            "for dynamic terminal size in PowerShell:\n"
+            f"try{{curl.exe -N {url_powershell_dynamic_wh}}}finally{{Clear-Host}}\n"
         )
         return HTMLResponse(
-            "<!doctype html><html lang=\\"en\\"><head><meta charset=\\"utf-8\\">"
-            "<meta name=\\"viewport\\" content=\\"width=device-width, initial-scale=1\\">"
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             "<title>Christmas Terminal</title></head><body>"
-            "<p><a href=\\"/web\\">Open the browser terminal</a></p>"
+            "<p><a href=\"/web\">Open the browser terminal</a></p>"
             f"<pre>{escape(commands)}</pre></body></html>"
         )
     return terminal_stream(w, h, snowflake_chars, spf, use_unicode)
