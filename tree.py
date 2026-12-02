@@ -34,52 +34,76 @@ SNOWFLAKE_COLORS = [
     color(96),
 ]
 
-TREE = [
-    "          *",
-    "         / \\",
-    "        / 0 \\",
-    "       / 1   \\",
-    "      /       \\",
-    "     /_ 2  1  _\\",
-    "      /       \\",
-    "     /  1   2  \\",
-    "    /           \\",
-    "   /   0  3  0   \\",
-    "  /_        1    _\\",
-    "   /    2        \\",
-    "  /  1   0   0    \\",
-    " /    3         3  \\",
-    "/  2        1       \\",
-    "---------------------",
-    "         |||",
-    "        /|||\\",
-]
+
+def move_right(n: int) -> str:
+    if n == 0:
+        return ""
+    assert n >= 0
+    return f"{ESC}{n}C"
+
+
+def ignore_left_space_single(text: str):
+    stripped = text.lstrip(" ")
+    return f"{move_right(len(text) - len(stripped))}{stripped}"
+
+
+def ignore_left_space(text: list[str]):
+    return [ignore_left_space_single(l) for l in text]
+
+
+TREE = ignore_left_space(
+    [
+        "           *",
+        "          / \\",
+        "         / 0 \\",
+        "        / 1   \\",
+        "       /       \\",
+        "      /_ 2  1  _\\",
+        "       /       \\",
+        "      /  1   2  \\",
+        "     /           \\",
+        "    /   0  3  0   \\",
+        "   /_        1    _\\",
+        "    /    2        \\",
+        "   /  1   0   0    \\",
+        "  /    3         3  \\",
+        " /  2        1       \\",
+        "/_____________________\\",
+        "          |||",
+        "         /|||\\",
+    ]
+)
 
 TREE_HEIGHT = 18
-TREE_WIDTH = 21
+TREE_WIDTH = 23
 
-SIGN = [
-    "  ┌────────────────────────┐",
-    f"  │{COLOR5} Merry Christmas!      {color(130)} │",
-    f"  │{COLOR5} From Anton!           {color(130)} │",
-    f"  │{COLOR5} Based on xmas.ysap.sh!{color(130)} │",
-    "  └────────────────────────┘",
-    "          │ │",
-    "          │ │",
-    "         /└─┘\\",
-]
+
+SIGN = ignore_left_space(
+    [
+        "  /‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\\",
+        f"  ▏{COLOR5} Merry Christmas!      {color(130)}  ▕",
+        f"  ▏{COLOR5} From Anton!           {color(130)}  ▕",
+        f"  ▏{COLOR5} Based on xmas.ysap.sh!{color(130)}  ▕",
+        "  \\_________________________/",
+        "              │ │",
+        "              │ │",
+        "             /└─┘\\",
+    ]
+)
 
 SIGN_HEIGHT = 8
-
-MOON = [
-    "  _.._",
-    " .' .-'`",
-    "/  /",
-    "|  |",
-    "\\  '.___.;",
-    " '._  _.'",
-    "    ``",
-]
+SIGN_WIDTH = 29
+MOON = ignore_left_space(
+    [
+        "  _.._",
+        " .' .-'`",
+        "/  /",
+        "|  |",
+        "\\  '.___.;",
+        " '._  _.'",
+        "    ``",
+    ]
+)
 
 
 def move_cursor(y: int, x: int) -> str:
@@ -140,7 +164,7 @@ async def main(
             out += draw_lines(tree, 2, max(0, rows - TREE_HEIGHT - 1))
 
             # Draw greeting sign
-            sign_x = min(columns - 22, 28)
+            sign_x = min(columns - SIGN_WIDTH, 28)
 
             out += draw_lines(
                 SIGN, max(0, sign_x), max(0, rows - SIGN_HEIGHT - 1), color(130)
