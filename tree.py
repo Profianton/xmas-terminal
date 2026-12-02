@@ -69,7 +69,7 @@ SIGN = [
     "         /└─┘\\",
 ]
 
-SIGN_HEIGHT = 7
+SIGN_HEIGHT = 8
 
 MOON = [
     "  _.._",
