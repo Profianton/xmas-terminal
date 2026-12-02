@@ -1,7 +1,7 @@
 from typing import Annotated
 from html import escape
 
-from annotated_types import Ge, Gt
+from annotated_types import Ge, Gt, Le
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 
@@ -78,8 +78,8 @@ def is_browser(
 def home(
     browser: Annotated[bool, Depends(is_browser)],
     request: Request,
-    w: Annotated[int, Gt(0)] = 20,
-    h: Annotated[int, Gt(0)] = 20,
+    w: Annotated[int, Gt(0), Le(200)] = 20,
+    h: Annotated[int, Gt(0), Le(200)] = 20,
     snowflake_chars: Annotated[str, Query(min_length=1)] = "*.",
     spf: Annotated[float, Ge(0.01)] = 0.05,
     use_unicode: bool = True,
