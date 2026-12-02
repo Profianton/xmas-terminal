@@ -40,14 +40,16 @@ def home(
     h: Annotated[int, Gt(0)] = 20,
     snowflake_chars: Annotated[str, Query(min_length=1)] = "*.",
     spf: Annotated[float, Ge(0.01)] = 0.05,
+    use_unicode: bool = True,
 ):
     if is_browser:
         url = request.url.remove_query_params("force_browser")
         url_no_wh = url.remove_query_params(["w", "h"])
         separator = "&" if "?" in str(url_no_wh) else "?"
         url_bash_dynamic_wh = f'"{url_no_wh}{separator}w=$(tput cols)&h=$(tput lines)"'
+
         url_powershell_dynamic_wh = (
-            f'"{url_no_wh}{separator}'
+            f'"{url_no_wh.include_query_params(use_unicode="false")}&'
             "w=$($Host.UI.RawUI.WindowSize.Width)&"
             'h=$($Host.UI.RawUI.WindowSize.Height)"'
         )
@@ -62,7 +64,7 @@ def home(
             media_type="text/plain",
         )
     return StreamingResponse(
-        tree.main(lambda: (w, h), snowflake_chars, spf),
+        tree.main(lambda: (w, h), snowflake_chars, spf, use_unicode),
         media_type="application/octet-stream",
         headers={
             "Cache-Control": "no-cache, no-transform",

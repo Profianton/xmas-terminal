@@ -113,10 +113,20 @@ def move_cursor(y: int, x: int) -> str:
 CLEAR_SCREEN = f"{ESC}2J{ESC}H"
 
 
-def draw_lines(lines: list[str], x: int, y: int, prefix: str = ""):
+def draw_lines(
+    lines: list[str],
+    x: int,
+    y: int,
+    *,
+    use_unicode: bool,
+    prefix: str = "",
+):
     out: str = ""
 
     for line in lines:
+        if not use_unicode:
+            line = line.replace("▏", "|")
+            line = line.replace("▕", "|")
         out += move_cursor(y, x)
         out += prefix + line + RESET
         y += 1
@@ -144,6 +154,7 @@ async def main(
     get_size: Callable[[], tuple[int, int]],
     snowflake_chars: str = "*.",
     spf: float = 0.05,
+    use_unicode: bool = True,
 ):
 
     snowflakes = []
@@ -161,17 +172,29 @@ async def main(
             # Draw Christmas tree
             tree = colorize_tree(lightidx)
 
-            out += draw_lines(tree, 2, max(0, rows - TREE_HEIGHT - 1))
+            out += draw_lines(
+                tree, 2, max(0, rows - TREE_HEIGHT - 1), use_unicode=use_unicode
+            )
 
             # Draw greeting sign
             sign_x = min(columns - SIGN_WIDTH, 28)
 
             out += draw_lines(
-                SIGN, max(0, sign_x), max(0, rows - SIGN_HEIGHT - 1), color(130)
+                SIGN,
+                max(0, sign_x),
+                max(0, rows - SIGN_HEIGHT - 1),
+                use_unicode=use_unicode,
+                prefix=color(130),
             )
 
             # Draw moon
-            out += draw_lines(MOON, max(0, columns - 20), 3, MOON_COLOR)
+            out += draw_lines(
+                MOON,
+                max(0, columns - 20),
+                3,
+                use_unicode=use_unicode,
+                prefix=MOON_COLOR,
+            )
 
             # Update snowflakes
             updated_snowflakes = []
