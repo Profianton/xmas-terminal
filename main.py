@@ -22,19 +22,19 @@ BROWSER_TERMINAL_HTML = """<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Christmas Terminal</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" integrity="sha384-LJcOxlx9IMbNXDqJ2axpfEQKkAYbFjJfhXexLfiRJhjDU81mzgkiQq8rkV0j6dVh" crossorigin="anonymous">
   <style>
     :root { color-scheme: dark; background: #080b08; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; background: #080b08; }
-    #terminal { width: min(100%, 1100px); height: min(90vh, 760px); padding: 14px; border: 1px solid #24452a; border-radius: 10px; background: #000; box-shadow: 0 16px 60px #000a; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 0; background: #080b08; }
+    #terminal { width: 100%; height: 100vh; padding: 0; border: 0; border-radius: 0; background: #000; }
     .xterm { height: 100%; }
   </style>
 </head>
 <body>
   <main id="terminal" aria-label="Animated Christmas terminal"></main>
-  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js" integrity="sha384-/nfmYPUzWMS6v2atn8hbljz7NE0EI1iGx34lJaNzyVjWGDzMv+ciUZUeJpKA3Glc" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js" integrity="sha384-AQLWHRKAgdTxkolJcLOELg4E9rE89CPE2xMy3tIRFn08NcGKPTsELdvKomqji+DL" crossorigin="anonymous"></script>
   <script>
     const terminal = new Terminal({ convertEol: false, cursorBlink: false, fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 15, theme: { background: '#000000', foreground: '#d8e8d8' }, scrollback: 0 });
     const fit = new FitAddon.FitAddon();
